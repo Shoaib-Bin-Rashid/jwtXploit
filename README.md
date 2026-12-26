@@ -11,12 +11,9 @@ ___       ________  _  __       ______  _ ______
 
 **JWT Exploitation Framework**
 
-*28 attacks · 30 CLI flags · 97 tests · Single-file · Zero setup*
+*Single-file JWT/JWE security testing toolkit*
 
-[![Python](https://img.shields.io/badge/python-3.8%2B-blue?logo=python)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-97%20passing-brightgreen)](#testing)
-[![Attacks](https://img.shields.io/badge/attacks-28-red)](#attack-reference)
+[![CI](https://github.com/Shoaib-Bin-Rashid/jwtXploit/actions/workflows/ci.yml/badge.svg)](https://github.com/Shoaib-Bin-Rashid/jwtXploit/actions/workflows/ci.yml)
 
 **Developed by:** [Shoaib Bin Rashid (R3D_XplOiT)](https://github.com/Shoaib-Bin-Rashid)
  · [LinkedIn](https://www.linkedin.com/in/shoaib-bin-rashid/)
@@ -34,12 +31,11 @@ ___       ________  _  __       ______  _ ______
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [What Makes jwtXploit Different](#what-makes-jwtxploit-different)
-3. [Installation](#installation)
-4. [Quick Start](#quick-start)
-5. [Attack Reference](#attack-reference) — all 28 attacks
-6. [CLI Reference](#cli-reference) — all 30 flags
-7. [Modes of Operation](#modes-of-operation)
+2. [Installation](#installation)
+3. [Quick Start](#quick-start)
+4. [Attack Reference](#attack-reference)
+5. [CLI Reference](#cli-reference)
+6. [Modes of Operation](#modes-of-operation)
    - [Interactive Menu](#interactive-menu)
    - [Autopwn (Full Automation)](#autopwn-full-automation)
    - [Batch Mode](#batch-mode)
@@ -47,11 +43,12 @@ ___       ________  _  __       ______  _ ______
    - [Intercept Proxy](#intercept-proxy)
    - [Diff Tokens](#diff-tokens)
    - [Compare Environments](#compare-environments)
-8. [Delivery Matrix](#delivery-matrix)
-9. [Reporting](#reporting)
-10. [CI/CD Integration](#cicd-integration)
-11. [CVE Reference](#cve-reference)
-12. [Testing](#testing)
+7. [Delivery Matrix](#delivery-matrix)
+8. [Reporting](#reporting)
+9. [CI/CD Integration](#cicd-integration)
+10. [CVE Reference](#cve-reference)
+11. [Testing](#testing)
+12. [Limits](#limits)
 13. [Workflow Examples](#workflow-examples)
 14. [Architecture](#architecture)
 15. [Contributing](#contributing)
@@ -61,32 +58,11 @@ ___       ________  _  __       ______  _ ______
 
 ## Overview
 
-**jwtXploit** is a single-file, zero-dependency-friction JWT exploitation framework built for professional penetration testers and bug bounty hunters. It covers the complete JWT attack surface — from trivial `alg:none` bypasses through advanced cryptographic attacks (ECDSA nonce reuse, RSA sig2n key recovery), JWE exploitation, OpenID Connect confusion, and cross-environment drift detection.
+**jwtXploit** is a single-file JWT/JWE security testing toolkit for authorised penetration testing and bug bounty research. It decodes and analyses tokens offline, and offers a set of JWT/JWE attack checks — from `alg:none` bypasses through algorithm confusion, header injection, and cryptographic attacks (ECDSA nonce reuse, RSA sig2n modulus recovery), to JWE handling, OpenID Connect confusion, and cross-environment comparison.
 
-Every attack auto-verifies against a live target URL, generates PoC `curl` commands, and can export findings in JSON, HTML, SARIF, Markdown, or Nuclei YAML format.
+Attacks that need verification run against a live target URL you supply, generate PoC `curl` commands, and can export findings in JSON, HTML, SARIF, Markdown, or Nuclei YAML format.
 
----
-
-## What Makes jwtXploit Different
-
-| Capability | jwtXploit | jwt_tool | jwt-hack |
-|---|---|---|---|
-| Attacks | **28** | ~15 | ~8 |
-| JWE Support | ✅ (3 attacks) | ❌ | ❌ |
-| ECDSA k-reuse key recovery | ✅ | ❌ | ❌ |
-| RSA sig2n key recovery | ✅ | ✅ | ❌ |
-| OIDC provider confusion | ✅ | ❌ | ❌ |
-| Nuclei template export | ✅ | ❌ | ❌ |
-| SARIF output | ✅ | ❌ | ❌ |
-| Passive intercept proxy | ✅ | ❌ | ❌ |
-| Cross-env drift detection | ✅ | ❌ | ❌ |
-| Timestamp overflow | ✅ | ❌ | ❌ |
-| Header param fuzzer (30+) | ✅ | ❌ | ❌ |
-| Batch mode | ✅ | ✅ | ❌ |
-| CI/CD (`--quiet`, `--env`) | ✅ | ❌ | ❌ |
-| Rate limiting + jitter | ✅ | ❌ | ❌ |
-| Webhook notifications | ✅ | ❌ | ❌ |
-| SOCKS5 proxy | ✅ | ❌ | ❌ |
+The token-parsing, recommendation, report-generation, and the ECDSA/RSA key-recovery mathematics are covered by an offline test suite (see [Testing](#testing)). Attack delivery against live hosts is not exercised by the tests.
 
 ---
 
@@ -100,8 +76,8 @@ Every attack auto-verifies against a live target URL, generates PoC `curl` comma
 ### Step 1 — Clone
 
 ```bash
-git clone https://github.com/Shoaib-Bin-Rashid/Pentest-Automated-Tools.git
-cd Pentest-Automated-Tools/Web/jwtXploit
+git clone https://github.com/Shoaib-Bin-Rashid/jwtXploit.git
+cd jwtXploit
 ```
 
 ### Step 2 — Install dependencies
@@ -164,7 +140,7 @@ python3 jwtXploit.py eyJhbGci...
 
 ## Attack Reference
 
-All 28 attacks are organised by category. Each attack is numbered as it appears in the interactive menu.
+Attacks are organised by category. Each is numbered as it appears in the interactive menu.
 
 ### Signature Bypass
 
@@ -585,7 +561,7 @@ stage('JWT Security Scan') {
 
 ## Testing
 
-The test suite uses `unittest` / `pytest` with 97 tests across 23 test classes.
+The test suite uses `unittest` / `pytest` with 97 tests across 23 test classes. All tests are offline: they build tokens, keys, and ciphertexts in-process and never touch the network. They cover token parsing, the attack recommender, CVE mapping, all five report formats, Nuclei export, the ECDSA k-reuse and RSA modulus-recovery mathematics, and the claim/header/timestamp fuzz matrices. CI runs this suite on every push and pull request.
 
 ```bash
 # Run all tests
@@ -626,6 +602,16 @@ python3 -m pytest tests/ --cov=jwtXploit --cov-report=html
 | `TestTimestampOverflow` | Timestamp edge cases | `_TS_EDGE_CASES` |
 | `TestFuzzHeaderParams` | Header fuzz matrix | `_HEADER_FUZZ_PARAMS` |
 | `TestCompareEnvs` | Cross-env detection | `compare_envs_mode` |
+
+---
+
+## Limits
+
+- **Live verification is not tested.** The offline suite covers token manipulation, report generation, and the key-recovery mathematics. Whether an attack actually succeeds against a given backend depends on that backend; `check_url` behaviour against real hosts is not exercised by CI.
+- **sig2n and ECDSA k-reuse need two tokens.** RSA modulus recovery requires two valid RS256 tokens from the same key; ECDSA private-key recovery requires two ES256 tokens that reused the signing nonce `k` (identical `r`). Neither works from a single token.
+- **JWE PBES2 brute force needs `jwcrypto`.** Without it that one attack is skipped with a notice; everything else runs.
+- **Brute force is wordlist-bound.** Weak-key cracking only finds secrets present in the supplied wordlist.
+- **Network attacks require explicit authorisation.** This tool sends crafted tokens to URLs you provide. Only point it at systems you own or are contracted to test.
 
 ---
 
@@ -793,10 +779,8 @@ def attack_my_new_attack(token, url=None):
 
 <div align="center">
 
-**jwtXploit** — built by security professionals, for security professionals.
-
 Developed by **Shoaib Bin Rashid (R3D_XplOiT)**
 
-*If this tool helped you find a vulnerability, consider responsible disclosure.*
+*Use only against systems you are authorised to test. Practise on CTFs and your own labs.*
 
 </div>
